@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1514">
+  <meta name="description" content="A private, offline-first nutrition and food spending tracker.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Aithereal Nutrition</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">AITHEREAL</p>
+        <h1>Nutrition Command Center</h1>
+      </div>
+      <button id="themeToggle" class="icon-button" aria-label="Toggle color theme" title="Toggle theme">☾</button>
+    </header>
+
+    <main id="appMain" tabindex="-1">
+      <section id="view-today" class="view active" data-view="today" aria-labelledby="todayTitle">
+        <div class="date-toolbar card">
+          <button id="prevDay" class="icon-button" aria-label="Previous day">‹</button>
+          <div class="date-center">
+            <label for="selectedDate">Selected day</label>
+            <input id="selectedDate" type="date">
+            <p id="friendlyDate" class="muted"></p>
+          </div>
+          <button id="nextDay" class="icon-button" aria-label="Next day">›</button>
+        </div>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DAILY SNAPSHOT</p>
+            <h2 id="todayTitle">Today</h2>
+          </div>
+          <button class="secondary-button" data-action="open-log">+ Log food</button>
+        </div>
+
+        <div id="summaryGrid" class="summary-grid" aria-live="polite"></div>
+
+        <section class="card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">HYDRATION</p>
+              <h3>Quick water</h3>
+            </div>
+            <strong id="waterHeadline">0 / 80 oz</strong>
+          </div>
+          <div class="quick-actions">
+            <button class="chip-button water-add" data-amount="8">+8 oz</button>
+            <button class="chip-button water-add" data-amount="16">+16 oz</button>
+            <button class="chip-button water-add" data-amount="24">+24 oz</button>
+            <button id="customWaterBtn" class="chip-button">Custom</button>
+          </div>
+          <div class="progress-track" aria-hidden="true"><span id="waterProgress"></span></div>
+        </section>
+
+        <section class="card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">MEALS</p>
+              <h3>Food log</h3>
+            </div>
+            <span id="entryCountBadge" class="badge">0 items</span>
+          </div>
+          <div id="mealGroups" class="meal-groups"></div>
+          <div id="emptyToday" class="empty-state hidden">
+            <div class="empty-icon">🍽️</div>
+            <h3>No food logged yet</h3>
+            <p>Log the first meal. The app cannot analyze a meal you merely thought about.</p>
+            <button class="primary-button" data-action="open-log">Log food</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">CHECK-IN</p>
+              <h3>How did the day feel?</h3>
+            </div>
+            <span class="muted">Optional</span>
+          </div>
+          <form id="checkinForm" class="checkin-grid">
+            <label>Hunger <output id="hungerOutput">5</output><input id="hungerCheck" type="range" min="1" max="10" value="5"></label>
+            <label>Energy <output id="energyOutput">5</output><input id="energyCheck" type="range" min="1" max="10" value="5"></label>
+            <label>Focus <output id="focusOutput">5</output><input id="focusCheck" type="range" min="1" max="10" value="5"></label>
+            <label>Digestion <output id="digestionOutput">5</output><input id="digestionCheck" type="range" min="1" max="10" value="5"></label>
+            <label class="full-width">Daily note<textarea id="checkinNote" rows="2" placeholder="Anything worth remembering?"></textarea></label>
+            <button class="secondary-button full-width" type="submit">Save check-in</button>
+          </form>
+        </section>
+      </section>
+
+      <section id="view-log" class="view" data-view="log" aria-labelledby="logTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">FAST ENTRY</p>
+            <h2 id="logTitle">Log food</h2>
+          </div>
+          <button id="quickModeToggle" class="secondary-button" type="button">Quick mode</button>
+        </div>
+
+        <form id="foodForm" class="card form-grid" novalidate>
+          <input type="hidden" id="entryId">
+          <div class="form-section-heading full-width">
+            <h3>Meal basics</h3>
+            <span id="formModeBadge" class="badge">Full entry</span>
+          </div>
+
+          <label class="full-width">Food name *<input id="foodName" name="foodName" type="text" required maxlength="100" placeholder="Chicken wrap, oatmeal, vending chips..."></label>
+          <label>Meal *
+            <select id="mealCategory" required>
+              <option>Breakfast</option>
+              <option>Morning snack</option>
+              <option>Lunch</option>
+              <option>Afternoon snack</option>
+              <option>Dinner</option>
+              <option>Evening snack</option>
+              <option>Late-night</option>
+              <option>Custom</option>
+            </select>
+          </label>
+          <label>Date *<input id="foodDate" type="date" required></label>
+          <label>Time *<input id="foodTime" type="time" required></label>
+          <label>Quantity<input id="quantity" type="number" min="0.01" step="0.01" value="1"></label>
+          <label>Serving unit
+            <select id="servingUnit">
+              <option>serving</option><option>piece</option><option>slice</option><option>bowl</option><option>plate</option><option>package</option><option>bottle</option><option>can</option><option>cup</option><option>tablespoon</option><option>teaspoon</option><option>gram</option><option>ounce</option><option>milliliter</option><option>custom</option>
+            </select>
+          </label>
+          <label class="full-width">Brand<input id="brand" type="text" maxlength="80" placeholder="Optional"></label>
+
+          <div class="form-section-heading full-width advanced-field">
+            <h3>Nutrition per serving</h3>
+            <span class="muted">Leave unknown values blank</span>
+          </div>
+          <label>Calories<input id="calories" type="number" min="0" step="1" inputmode="decimal"></label>
+          <label>Protein (g)<input id="protein" type="number" min="0" step="0.1" inputmode="decimal"></label>
+          <label class="advanced-field">Carbs (g)<input id="carbs" type="number" min="0" step="0.1" inputmode="decimal"></label>
+          <label class="advanced-field">Fat (g)<input id="fat" type="number" min="0" step="0.1" inputmode="decimal"></label>
+          <label class="advanced-field">Fiber (g)<input id="fiber" type="number" min="0" step="0.1" inputmode="decimal"></label>
+          <label class="advanced-field">Caffeine (mg)<input id="caffeine" type="number" min="0" step="1" inputmode="decimal"></label>
+
+          <div class="form-section-heading full-width advanced-field"><h3>Context and spending</h3></div>
+          <label class="advanced-field">Cost ($)<input id="cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          <label class="advanced-field">Spending type
+            <select id="spendingCategory">
+              <option value="">Not recorded</option>
+              <option>Groceries</option><option>Takeout</option><option>Restaurant</option><option>Delivery</option><option>Vending machine</option><option>Convenience store</option><option>Work cafeteria</option><option>Other</option>
+            </select>
+          </label>
+          <label class="advanced-field">Planning
+            <select id="planningStatus">
+              <option>Planned</option><option>Unplanned but reasonable</option><option>Convenience purchase</option><option>Craving-driven</option><option>Emotional eating</option><option>Social eating</option><option>Impulse purchase</option><option>Unsure</option>
+            </select>
+          </label>
+          <label class="advanced-field">Data source
+            <select id="dataConfidence">
+              <option>User entered</option><option>Nutrition label</option><option>Restaurant information</option><option>Estimated</option><option>Unknown</option>
+            </select>
+          </label>
+          <label class="checkbox-label advanced-field"><input id="workdayEntry" type="checkbox"> Eaten during a work shift</label>
+          <label class="checkbox-label advanced-field"><input id="favoriteEntry" type="checkbox"> Save as a favorite food</label>
+          <label class="full-width advanced-field">Notes<textarea id="entryNotes" rows="3" maxlength="500" placeholder="Hunger, satisfaction, modifications, context..."></textarea></label>
+
+          <div class="form-actions full-width">
+            <button id="cancelEditBtn" type="button" class="text-button hidden">Cancel edit</button>
+            <button type="submit" class="primary-button">Save food</button>
+          </div>
+        </form>
+
+        <section class="card">
+          <div class="card-heading"><div><p class="eyebrow">SHORTCUTS</p><h3>Favorites and recent foods</h3></div></div>
+          <div id="foodShortcuts" class="shortcut-grid"></div>
+        </section>
+      </section>
+
+      <section id="view-history" class="view" data-view="history" aria-labelledby="historyTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">ARCHIVE</p><h2 id="historyTitle">History</h2></div>
+          <div class="quick-actions">
+            <button id="exportHistoryPdfBtn" class="primary-button">Export PDF</button>
+            <button id="exportCsvBtn" class="secondary-button">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="card filter-grid">
+          <label>From<input id="historyFrom" type="date"></label>
+          <label>To<input id="historyTo" type="date"></label>
+          <label class="full-width">Search<input id="historySearch" type="search" placeholder="Food, brand, notes..."></label>
+          <label>Meal<select id="historyMeal"><option value="">All meals</option></select></label>
+          <label>Planning<select id="historyPlanning"><option value="">All types</option><option>Planned</option><option>Unplanned but reasonable</option><option>Convenience purchase</option><option>Craving-driven</option><option>Emotional eating</option><option>Social eating</option><option>Impulse purchase</option><option>Unsure</option></select></label>
+          <button id="clearFiltersBtn" class="text-button full-width" type="button">Clear filters</button>
+        </div>
+
+        <div id="historySummary" class="summary-strip"></div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <section id="view-insights" class="view" data-view="insights" aria-labelledby="insightsTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">PATTERNS</p><h2 id="insightsTitle">Insights</h2></div>
+          <select id="insightRange" aria-label="Insight date range"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option></select>
+        </div>
+
+        <div id="insightCards" class="summary-grid"></div>
+
+        <section class="card">
+          <div class="card-heading"><div><p class="eyebrow">TREND</p><h3>Daily calories and protein</h3></div></div>
+          <div id="trendChart" class="bar-chart" aria-label="Daily nutrition chart"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-heading"><div><p class="eyebrow">FREQUENCY</p><h3>Most logged foods</h3></div></div>
+          <div id="topFoods" class="rank-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-heading"><div><p class="eyebrow">SUPPORTED OBSERVATIONS</p><h3>What the data suggests</h3></div></div>
+          <div id="generatedInsights" class="insight-list"></div>
+        </section>
+      </section>
+
+      <section id="view-settings" class="view" data-view="settings" aria-labelledby="settingsTitle">
+        <div class="section-heading"><div><p class="eyebrow">CONTROL PANEL</p><h2 id="settingsTitle">Settings</h2></div></div>
+
+        <form id="settingsForm" class="card form-grid">
+          <div class="form-section-heading full-width"><h3>Daily targets</h3></div>
+          <label>Calories<input id="targetCalories" type="number" min="0" step="1"></label>
+          <label>Protein (g)<input id="targetProtein" type="number" min="0" step="1"></label>
+          <label>Carbs (g)<input id="targetCarbs" type="number" min="0" step="1"></label>
+          <label>Fat (g)<input id="targetFat" type="number" min="0" step="1"></label>
+          <label>Fiber (g)<input id="targetFiber" type="number" min="0" step="1"></label>
+          <label>Water (oz)<input id="targetWater" type="number" min="0" step="1"></label>
+          <label>Caffeine reference (mg)<input id="targetCaffeine" type="number" min="0" step="1"></label>
+          <label>Monthly food budget ($)<input id="foodBudget" type="number" min="0" step="1"></label>
+
+          <div class="form-section-heading full-width"><h3>Display preferences</h3></div>
+          <label class="checkbox-label"><input id="hideCalories" type="checkbox"> Hide calorie totals</label>
+          <label class="checkbox-label"><input id="showSpending" type="checkbox"> Show food spending</label>
+          <label>Theme<select id="themeSetting"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label>
+          <button class="primary-button full-width" type="submit">Save settings</button>
+        </form>
+
+        <section class="card">
+          <div class="card-heading"><div><p class="eyebrow">INSTALL</p><h3>Android home screen</h3></div></div>
+          <p class="muted">Install this site as an app after hosting it on HTTPS. Android Chrome may also show “Add to Home screen” in its menu.</p>
+          <button id="installBtn" class="secondary-button" disabled>Install app</button>
+        </section>
+
+        <section class="card">
+          <div class="card-heading"><div><p class="eyebrow">STATEMENTS</p><h3>PDF statement</h3></div></div>
+          <p class="muted small">Builds a printable statement of every record in a range: a day-by-day food ledger, hydration, check-ins, a spending ledger with a running total, and your totals against target. The first PDF export needs an internet connection; the PDF libraries are then cached for later offline use.</p>
+          <form id="statementForm" class="form-grid">
+            <label class="full-width">Period
+              <select id="statementRange">
+                <option value="30">Last 30 days</option>
+                <option value="90">Last 90 days</option>
+                <option value="month">This month</option>
+                <option value="year">This year</option>
+                <option value="all" selected>All records</option>
+                <option value="custom">Custom range</option>
+              </select>
+            </label>
+            <label id="statementFromField" class="hidden">From<input id="statementFrom" type="date"></label>
+            <label id="statementToField" class="hidden">To<input id="statementTo" type="date"></label>
+
+            <div class="form-section-heading full-width"><h3>Sections</h3><span class="muted small">Untick to shorten</span></div>
+            <label class="checkbox-label"><input id="statementDaily" type="checkbox" checked> Daily food ledger</label>
+            <label class="checkbox-label"><input id="statementNotes" type="checkbox" checked> Entry notes</label>
+            <label class="checkbox-label"><input id="statementWater" type="checkbox" checked> Water log</label>
+            <label class="checkbox-label"><input id="statementCheckins" type="checkbox" checked> Daily check-ins</label>
+            <label class="checkbox-label"><input id="statementSpending" type="checkbox" checked> Spending ledger</label>
+            <label class="checkbox-label"><input id="statementFrequency" type="checkbox" checked> Food frequency</label>
+            <label class="checkbox-label"><input id="statementInsights" type="checkbox" checked> Observations</label>
+            <button id="buildStatementBtn" class="primary-button full-width" type="submit">Build PDF statement</button>
+          </form>
+          <p id="statementStatus" class="muted small statement-status"></p>
+        </section>
+
+        <section class="card">
+          <div class="card-heading"><div><p class="eyebrow">BACKUP</p><h3>Data management</h3></div></div>
+          <div class="stacked-actions">
+            <button id="exportJsonBtn" class="secondary-button">Export backup</button>
+            <label class="file-button">Import backup<input id="importJsonInput" type="file" accept="application/json"></label>
+            <button id="loadDemoBtn" class="secondary-button">Load demonstration data</button>
+            <button id="clearDataBtn" class="danger-button">Clear all data</button>
+          </div>
+          <p class="muted small">Your records stay in this browser unless you export them. Clearing browser storage can erase them, because technology loves consequences.</p>
+        </section>
+
+        <section class="card app-info">
+          <h3>Aithereal Nutrition Command Center</h3>
+          <p>Offline-first personal food tracker. Version <span id="appVersion">1.1.2</span>.</p>
+        </section>
+      </section>
+    </main>
+
+    <button id="floatingLogBtn" class="floating-button" aria-label="Log food">＋</button>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="nav-button active" data-target="today"><span>⌂</span>Today</button>
+      <button class="nav-button" data-target="log"><span>＋</span>Log</button>
+      <button class="nav-button" data-target="history"><span>▤</span>History</button>
+      <button class="nav-button" data-target="insights"><span>⌁</span>Insights</button>
+      <button class="nav-button" data-target="settings"><span>⚙</span>Settings</button>
+    </nav>
+  </div>
+
+  <dialog id="waterDialog">
+    <form method="dialog" class="dialog-card">
+      <h3>Add water</h3>
+      <label>Ounces<input id="customWaterAmount" type="number" min="1" step="1" value="12"></label>
+      <div class="form-actions"><button value="cancel" class="text-button">Cancel</button><button id="saveCustomWater" value="default" class="primary-button">Add</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="pdf-report.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
